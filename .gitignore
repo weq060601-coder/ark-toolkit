@@ -1,0 +1,6 @@
+/inputs/
+/dist/
+/work/
+/system-commandline-sentinel-files/
+*.user
+
