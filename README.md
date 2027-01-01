@@ -2,7 +2,7 @@
 
 《方舟：生存飞升》Steam Windows x64 版的中文选装工具。六个组件默认全部关闭，勾选需要的项目，再按顺序进入各自的管理界面。仅打开工具箱不会安装插件、启动游戏或修改存档。
 
-**v1.1.1** · [下载 ARK-Toolkit.exe](https://github.com/weq060601-coder/ark-toolkit/releases/download/v1.1.1/ARK-Toolkit.exe) · [发布说明与 SHA-256 校验文件](https://github.com/weq060601-coder/ark-toolkit/releases/tag/v1.1.1)
+**v1.1.2** · [下载 ARK-Toolkit.exe](https://github.com/weq060601-coder/ark-toolkit/releases/download/v1.1.2/ARK-Toolkit.exe) · [发布说明与 SHA-256 校验文件](https://github.com/weq060601-coder/ark-toolkit/releases/tag/v1.1.2)
 
 ![工具箱示例，使用模拟路径和选中状态](preview.png)
 
@@ -10,7 +10,7 @@
 
 1. 备份重要存档，完全退出方舟，等 Steam 不再写入游戏文件。需要 Windows 10 / 11 x64 及 .NET Framework 4.8。下载一个 EXE 即可，程序未签名。
 2. 双击打开，勾选任意一项或多项。顶部路径仅供参考，各组件会独立检测安装位置。文件提示只代表发现了相关文件，无法证明功能运行正常。
-3. 默认把所选独立工具解到工具箱旁的 `ARK-Tools-1.1.1`。如下载目录在系统盘，可点「更改解包位置」换到其他可写目录。请选自己的空文件夹，避免与游戏目录或其他脚本混用。
+3. 默认把所选独立工具解到工具箱旁的 `ARK-Tools-1.1.2`。如下载目录在系统盘，可点「更改解包位置」换到其他可写目录。请选自己的空文件夹，避免与游戏目录或其他脚本混用。
 4. 点「开始选装」，确认清单。每一项都能单独决定是否安装、还原或退出。关闭当前子工具后，可继续或取消余下步骤。取消不会撤销已经完成的操作。去云去雾通过工具箱直接管理，单独确认后才写入。
 5. 安装结果以各工具提示为准。缺少某项依赖或遇到文件冲突时，可跳过该项继续。大部分工具无需常驻，存档管理器的自动备份功能需要后台监视程序。
 
@@ -25,7 +25,7 @@
 
 | 组件 | 适用范围及注意事项 |
 | --- | --- |
-| [存档管理器 1.2.0](https://github.com/weq060601-coder/ark-ascended-save-manager) | Steam 单机，按地图备份、管理保留策略和回档。启用时会注册计划任务。默认备份在游戏目录下的 `Save Backups\Auto Backups`，已有配置优先。运行安装器会使用 Windows 临时目录。 |
+| [存档管理器 1.2.1](https://github.com/weq060601-coder/ark-ascended-save-manager) | Steam 本地存档，按地图备份和回档。时间线显示地图写盘时间。可选的麒麟拴绳修复为实验性功能，默认关闭。启用时会注册计划任务。默认备份在游戏目录下的 `Save Backups\Auto Backups`，已有配置优先。运行安装器会使用 Windows 临时目录。 |
 | [MapLite 1.1.0](https://github.com/weq060601-coder/ark-maplite) | 从本地资源生成清晰底图。增删 DLC 后重新扫描。会备份并移走可识别的旧 ASAMapTexture。单机实测地图为仙境，其他地图支持情况见原项目。 |
 | [自动去云去雾](main.lua) | 仅单机，需事先配置兼容的 UE4SS。启用后进入地图执行 `r.fog 0` 和 `r.volumetricCloud 0`。脚本在 `ShooterGame\Saved\ARKSaveManager.map` 写本地地图状态，供存档管理器识别。可独立选装。 |
 | [DLSS 帧生成 1.0.0 Beta 1](https://github.com/weq060601-coder/ark-dlssg) | 仅离线单机，面向 RTX 20 / 30，需要兼容驱动和硬件加速 GPU 计划。由安装器另行下载、校验约 86 MiB 的 [dlssg_for_sm86 0.4.2](https://github.com/sdli1995/dlssg_for_sm86/releases/tag/0.4.2)。工具箱不附带其 DLL。 |
@@ -45,7 +45,7 @@
 
 ## 从源码构建
 
-PvE 抓取修复 1.1.0 随工具箱提供。从本版工具箱勾选「只用内置版」和「PvE 抓取修复」，开始选装，打开组件管理界面后直接退出。将解包目录下的 `ARK-Tools-1.1.1\PvE\ARK-PvE-Fix.exe` 复制到源码目录的 `inputs\v1.1.0\ARK-PvE-Fix.exe`。
+PvE 抓取修复 1.1.0 随工具箱提供。从本版工具箱勾选「只用内置版」和「PvE 抓取修复」，开始选装，打开组件管理界面后直接退出。将解包目录下的 `ARK-Tools-1.1.2\PvE\ARK-PvE-Fix.exe` 复制到源码目录的 `inputs\v1.1.0\ARK-PvE-Fix.exe`。
 
 在 Windows PowerShell 中运行 `.\Build.ps1`。脚本按固定版本下载其余组件，校验 SHA-256，编译工具箱，并运行隔离测试。离线构建时，将其余安装器和完整便携 ZIP 预先放入 `inputs`，再运行 `.\Build.ps1 -Offline`。输出为 `dist\ARK-Toolkit.exe`，测试文件在 `work`。
 

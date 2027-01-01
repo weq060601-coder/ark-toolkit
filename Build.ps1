@@ -17,7 +17,7 @@ function Get-CheckedAsset($Name,$Repo,$Tag,$Hash){
     if((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $Hash){throw "SHA256 mismatch: $Name"}
     return $path
 }
-$save=Get-CheckedAsset ARKSaveManager-Setup-v1.2.0.exe ark-ascended-save-manager v1.2.0 fb055a2578413e36ef50302ddf834bfea99dcdd7e873329255ef86bebdd08c9b
+$save=Get-CheckedAsset ARKSaveManager-Setup-v1.2.1.exe ark-ascended-save-manager v1.2.1 fe09b0a0b95debc4f3f1d533fa47b4e4b805c61c2ddc2c7fb7e7ae8d67c9e1d8
 $map=Get-CheckedAsset MapLite-v1.1.0-Windows-x64.zip ark-maplite v1.1.0 8b89ccfb55e7775043be5caab371eb1cf713a07432c8528d0b6f9b0632e1c736
 $dl=Get-CheckedAsset ARK-DLSSG-Setup.exe ark-dlssg v1.0.0-beta.1 39a64a5a98ad28fb7b01a9ccc5b8e6c0a0ebda5fe6145c423ac7c1a6abf0e183
 $pve=Get-CheckedAsset ARK-PvE-Fix.exe ark-nondedicated-pve-fix v1.1.0 72214e36caee8adb7fcf7030cdaf77a11fc5032f4d55d7f3bafac1335724a47e

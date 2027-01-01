@@ -10,7 +10,7 @@ using System.Collections.Generic;
 
 // Downloads are opt-in. Only the configured repositories and known asset names are used.
 internal sealed class Updates {
-    internal static readonly string[] BuiltIn={"1.2.0","1.1.0","UE4SS","1.0.0-beta.1","1.1.0",Digest.PatchVersion};
+    internal static readonly string[] BuiltIn={Kit.SaveVersion,"1.1.0","UE4SS","1.0.0-beta.1","1.1.0",Digest.PatchVersion};
     static readonly string[] Projects={"ark-ascended-save-manager","ark-maplite",null,"ark-dlssg","ark-nondedicated-pve-fix","ArkPatch"};
     static readonly string[] Patterns={"ARKSaveManager-Setup-v{0}.exe","MapLite-v{0}-Windows-x64.zip",null,"ARK-DLSSG-Setup.exe","ARK-PvE-Fix.exe","ArkPatch-v{0}-win-x64.zip"};
     const string Owner="weq060601-coder/";

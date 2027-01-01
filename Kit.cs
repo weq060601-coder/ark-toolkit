@@ -21,10 +21,11 @@ internal sealed class Kit : IDisposable {
     internal const string Game=Bin+@"\ArkAscended.exe";
     internal const string Loader=Bin+@"\ue4ss\UE4SS.dll";
     internal const string Weather=Bin+@"\ue4ss\Mods\ASAClearWeather";
-    internal const string Version="1.1.1";
+    internal const string Version="1.1.2";
+    internal const string SaveVersion="1.2.1";
     internal const string DirName="ARK-Tools-"+Version;
     internal static readonly string[] Keys={"Save","Map","Weather","DLSS","PvE","ArkPatch"};
-    static readonly string[] Entries={"ARKSaveManager-Setup-v1.2.0.exe","MapLite.exe","main.lua","ARK-DLSSG-Setup.exe","ARK-PvE-Fix.exe","ArkPatch.exe"};
+    static readonly string[] Entries={"ARKSaveManager-Setup-v"+SaveVersion+".exe","MapLite.exe","main.lua","ARK-DLSSG-Setup.exe","ARK-PvE-Fix.exe","ArkPatch.exe"};
     internal static bool Running(){
         bool found=false;
         foreach(var p in Process.GetProcessesByName("ArkAscended")){found=true;p.Dispose();}
@@ -34,7 +35,9 @@ internal sealed class Kit : IDisposable {
         var result=new[]{"自动识别","自动识别","需 UE4SS","单机限定","仅私人房主","含 Python 运行环境"};
         if(String.IsNullOrEmpty(root))return result;
         Func<string,bool> file=p=>File.Exists(Path.Combine(root,p));
-        if(file(@"Save Backups\ark_save_gui.pyw")||file(@"Save Backups\ARKSaveManagerApp\v1.2.0\ARKSaveManager.exe"))result[0]="发现程序";
+        if(file(@"Save Backups\ark_save_gui.pyw") ||
+           file(@"Save Backups\ARKSaveManagerApp\v"+SaveVersion+@"\ARKSaveManager.exe") ||
+           file(@"Save Backups\ARKSaveManagerApp\v1.2.0\ARKSaveManager.exe"))result[0]="发现程序";
         if(file(@"ShooterGame\Content\Paks\ShooterGame-MapLite-Windows_P.utoc"))result[1]="发现补丁";
         if(file(Loader))result[2]=file(Weather+@"\enabled.txt")?"发现启用标记":"发现 UE4SS";
         if(file(Bin+@"\dlssg_sm86.ini"))result[3]="发现配置";
