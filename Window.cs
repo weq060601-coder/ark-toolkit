@@ -17,7 +17,11 @@ class Window:Form{
         "按地图定时备份，查看时间线和回档。","使用本地底图，保留探索遮罩与标记。",
         "进入地图后关闭云雾，报告当前地图。","RTX 20 / 30 单机选装，另下载约 86 MiB。",
         "仅私人非专用房主。将修改游戏主程序。","实验性工具。更新会改写游戏和 Steam 记录。"};
-    static readonly string[] Versions={"1.2.0","1.1.0","UE4SS","Beta","Beta","预览版"};
+    readonly Updates updates=new Updates();
+    readonly Updates.Package[] installed=new Updates.Package[6];
+    readonly Button update=new Button();
+    readonly CheckBox offline=new CheckBox();
+    string VersionOf(int i){return installed[i]==null?Updates.BuiltIn[i]:installed[i].Version;}
     internal static Color C(string v){return ColorTranslator.FromHtml("#"+v);}
     static Color bg=C("0B131E"),text=C("F1F6FC"),muted=C("ABBED1"),teal=C("61E6C3");
     static Color[] accents={teal,C("84C7FF"),C("EFD18D"),C("ADDA79"),C("FFAC8C"),C("BAA6FF")};
@@ -47,6 +51,11 @@ class Window:Form{
             b.CheckedChanged+=delegate{UpdateCount();};
             b.GotFocus+=delegate{b.Invalidate();};b.LostFocus+=delegate{b.Invalidate();};
         }
+        AddButton(update,608,109,132,35,"检查组件更新",false);
+        update.Click+=delegate{CheckUpdates();};
+        offline.Text="只用内置版";offline.ForeColor=muted;offline.BackColor=bg;
+        offline.Font=new Font("Microsoft YaHei UI",14*scale,FontStyle.Regular,GraphicsUnit.Pixel);
+        Add(offline,749,513,134,35);offline.CheckedChanged+=delegate{Scan(mock);};
         AddButton(refresh,754,109,125,35,"重新检测",false);refresh.Click+=delegate{Scan(false);};
         AddButton(folder,32,592,138,42,"更改解包位置",false);
         folder.Click+=delegate{using(var f=new FolderBrowserDialog{Description="选择可写目录，仅存放选中的工具。游戏目录由各组件独立确认。",SelectedPath=output}){
@@ -69,7 +78,11 @@ class Window:Form{
         root=null;
         if(!mock)try{var roots=SteamLocator.Find(null).ToArray();if(roots.Length==1)root=roots[0];}catch{}
         status=Kit.Detect(root);
-        if(mock){root=@"D:\SteamLibrary\steamapps\common\ARK Survival Ascended";status=new[]{"自动识别","发现补丁","需 UE4SS","单机限定","仅私人房主","需 Python 3.13"};}
+        for(int i=0;i<6;i++){
+            installed[i]=mock||offline.Checked?null:updates.Cached(i);
+            if(installed[i]!=null)status[i]+="   ·   已更新"+(installed[i].Preview?"（预发布）":"");
+        }
+        if(mock){root=@"D:\SteamLibrary\steamapps\common\ARK Survival Ascended";status=new[]{"自动识别","发现补丁","需 UE4SS","单机限定","仅私人房主","含 Python 运行环境"};}
         page.Invalidate(true);
     }
     void UpdateCount(){
@@ -99,13 +112,13 @@ class Window:Form{
         using(var p=new Pen(teal,4)){g.DrawLines(p,new[]{new Point(33,67),new Point(56,24),new Point(79,67),new Point(65,67),new Point(56,50),new Point(47,67),new Point(33,67)});}
         T(g,"方舟全能工具箱",97,12,350,46,28,text,true);
         T(g,"ARK   /   SURVIVAL ASCENDED      +      TOOLKIT",99,54,410,27,12,teal,true);
-        T(g,"v1.0.0   BETA  01",760,32,140,31,14,text,true);
+        T(g,"v"+Kit.Version,760,32,140,31,14,text,true);
         T(g,"STEAM",32,112,72,28,14,teal,true);
-        T(g,root??"未定位到唯一的游戏目录，请在各组件中核对路径",110,112,632,28,14,muted);
+        T(g,root??"未定位到唯一的游戏目录，请在各组件中核对路径",110,112,480,28,14,muted);
         for(int i=0;i<6;i++){
             using(var b=new SolidBrush(cards[i].Checked?accents[i]:C("33475C")))g.FillRectangle(b,33+i*29,529,23,5);
         }
-        T(g,"仅打开所选工具，按顺序分别确认。关闭当前工具后继续下一项。",222,514,660,34,15,text);
+        T(g,"仅打开所选工具，按顺序分别确认。关闭当前工具后继续下一项。",222,514,520,34,14,text);
         T(g,"解包位置    "+Path.Combine(output,Kit.DirName),32,546,847,30,13,muted);
         T(g,"已选 "+cards.Count(c=>c.Checked)+" / 6     ·     选装前请退出游戏并暂停更新",187,593,435,40,14,muted);
     }
@@ -116,7 +129,7 @@ class Window:Form{
         Box(g,1,1,413,97,22,check?C("17313A"):hover?C("1B2D40"):C("142232"),check||c.Focused?a:C("2A3D51"));
         T(g,"0"+(i+1),17,10,39,32,16,a,true);
         T(g,Names[i],57,9,231,34,18,text,true);
-        T(g,Versions[i],290,12,70,29,13,a,true);
+        T(g,VersionOf(i),265,12,104,29,12,a,true);
         Box(g,372,15,23,23,9,check?a:bg,check?a:muted);
         if(check)using(var p=new Pen(bg,2.6f))g.DrawLines(p,new[]{new Point(377,26),new Point(382,31),new Point(391,21)});
         T(g,Info[i],16,41,387,28,14,muted);
@@ -124,6 +137,35 @@ class Window:Form{
     }
     bool Ask(string msg,string title){
         return MessageBox.Show(this,msg,title,MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
+    }
+    async void CheckUpdates(){
+        if(busy)return;
+        busy=true;page.Enabled=false;update.Text="正在检查…";
+        var selected=Kit.Plan(cards.Select(c=>c.Checked).ToArray());
+        if(selected.Length==0)selected=new[]{0,1,3,4,5};
+        var notes=new List<string>();
+        try{
+            int number=0;
+            foreach(int i in selected){
+                number++;
+                if(i==2){notes.Add(Names[i]+"  随工具箱更新");continue;}
+                try{
+                    var old=await Task.Run(()=>updates.Cached(i,true));string current=old==null?Updates.BuiltIn[i]:old.Version;
+                    update.Text="检查 "+number+" / "+selected.Length;
+                    var pkg=await Task.Run(()=>Updates.Check(i,current));
+                    if(pkg==null){notes.Add(Names[i]+"  "+current+"  暂无可用更新");continue;}
+                    if(!Ask(Names[i]+"    "+current+"  →  "+pkg.Version+(pkg.Preview?" （预发布版）":"")+
+                        "\n\nGitHub  /  weq060601-coder\n"+pkg.Name+"    "+(pkg.Size/1048576.0).ToString("0.00")+" MiB\n\n下载并校验后，下次选装将使用新版。现在不会打开安装器或改动游戏。\n\n确认下载？","更新组件")){
+                        notes.Add(Names[i]+"  已跳过");continue;
+                    }
+                    update.Text="正在下载…";
+                    await Task.Run(()=>updates.Download(pkg));
+                    notes.Add(Names[i]+"  已下载 "+pkg.Version);
+                }catch(Exception ex){notes.Add(Names[i]+"  更新失败，保留原版本。"+ex.Message);}
+            }
+            if(offline.Checked)notes.Add("当前只用内置版。取消勾选即可使用下载的组件。");
+            MessageBox.Show(this,String.Join("\n",notes),"组件更新");
+        }finally{busy=false;page.Enabled=true;update.Text="检查组件更新";Scan(false);UpdateCount();}
     }
     async void RunQueue(){
         if(busy)return;
@@ -144,13 +186,18 @@ class Window:Form{
                     start.Text="处理中   ·   "+Names[i];
                     try{
                         if(i==2){log.Add(Names[i]+"  /  "+Weather(kit));continue;}
-                        if(i==5&&!Kit.Python()){log.Add("ArkPatch  /  跳过，需默认路径的 Python 3.13 x64");continue;}
+
                         string caution=i==3?"仅供 RTX 20 / 30 离线单机。需要合适驱动和硬件加速 GPU 计划。请勿在联机或反作弊环境使用。":
                             i==4?"只用于私人非专用房主。安装会修改 ArkAscended.exe，原签名将失效。受保护联机前必须还原。":
-                            i==5?"实验性更新器。执行更新会改写游戏文件和 Steam 记录。请先备份存档，更新前还原游戏补丁。缓存与恢复材料默认写入本机 LocalAppData。":null;
+                            i==5?"ArkPatch 方舟专版 v"+VersionOf(i)+"。执行更新会改写游戏文件和 Steam 记录。请先备份存档，更新前还原游戏补丁。\n\n请在更新器的「磁盘空间」中核对缓存和恢复位置。已有未完成的写入或回滚时，请用原版本完成恢复。":null;
                         if(caution!=null&&!Ask(caution+"\n\n打开管理界面吗？",Names[i])){log.Add(Names[i]+"  /  已跳过");continue;}
                         int index=i;
-                        string path=await Task.Run(()=>kit.Extract(index,output));
+                        string path=null;
+                        if(installed[index]!=null)try{path=await Task.Run(()=>updates.Extract(installed[index],output));}
+                        catch(Exception ex){
+                            if(!Ask(ex.Message+"\n改用内置版 "+Updates.BuiltIn[index]+" 吗？",Names[index]))continue;
+                        }
+                        if(path==null)path=await Task.Run(()=>kit.Extract(index,output));
                         if(Kit.Running())throw new IOException("请先退出方舟。");
                         using(var child=Process.Start(new ProcessStartInfo(path){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(path)})){
                             await Task.Run(()=>child.WaitForExit());

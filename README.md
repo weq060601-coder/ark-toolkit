@@ -2,7 +2,7 @@
 
 《方舟：生存飞升》Steam Windows x64 版的中文选装工具。六个组件默认全部关闭，勾选需要的项目，再按顺序进入各自的管理界面。仅打开工具箱不会安装插件、启动游戏或修改存档。
 
-**[下载 ARK-Toolkit.exe · v1.0.0-beta.1](https://github.com/weq060601-coder/ark-toolkit/releases/download/v1.0.0-beta.1/ARK-Toolkit.exe)**　[发布记录和 SHA-256](https://github.com/weq060601-coder/ark-toolkit/releases/tag/v1.0.0-beta.1)
+**v1.1.1** · [下载 ARK-Toolkit.exe](https://github.com/weq060601-coder/ark-toolkit/releases/download/v1.1.1/ARK-Toolkit.exe) · [发布说明与 SHA-256 校验文件](https://github.com/weq060601-coder/ark-toolkit/releases/tag/v1.1.1)
 
 ![工具箱示例，使用模拟路径和选中状态](preview.png)
 
@@ -10,9 +10,16 @@
 
 1. 备份重要存档，完全退出方舟，等 Steam 不再写入游戏文件。需要 Windows 10 / 11 x64 及 .NET Framework 4.8。下载一个 EXE 即可，程序未签名。
 2. 双击打开，勾选任意一项或多项。顶部路径仅供参考，各组件会独立检测安装位置。文件提示只代表发现了相关文件，无法证明功能运行正常。
-3. 默认把所选独立工具解到工具箱旁的 `ARK-Tools-1.0.0-beta.1`。如下载目录在系统盘，可点「更改解包位置」换到其他可写目录。请选自己的空文件夹，避免与游戏目录或其他脚本混用。
+3. 默认把所选独立工具解到工具箱旁的 `ARK-Tools-1.1.1`。如下载目录在系统盘，可点「更改解包位置」换到其他可写目录。请选自己的空文件夹，避免与游戏目录或其他脚本混用。
 4. 点「开始选装」，确认清单。每一项都能单独决定是否安装、还原或退出。关闭当前子工具后，可继续或取消余下步骤。取消不会撤销已经完成的操作。去云去雾通过工具箱直接管理，单独确认后才写入。
 5. 安装结果以各工具提示为准。缺少某项依赖或遇到文件冲突时，可跳过该项继续。大部分工具无需常驻，存档管理器的自动备份功能需要后台监视程序。
+
+## 单独更新组件
+
+- 勾选想更新的工具，点「检查组件更新」。不勾选时检查全部五个独立项目。去云去雾脚本随工具箱发布。
+- 工具箱仅在手动检查时访问作者在 GitHub 上的公开发布页。发现更新会显示版本、预发布标记、文件名和大小。逐项确认后下载，核对大小与 GitHub 提供的 SHA-256。这里只更新安装器，点「开始选装」后再决定如何安装到游戏。
+- 已下载的版本保存在 %LOCALAPPDATA%\ARK-Toolkit\packages，重新打开后仍可离线使用。每次解包前重新校验。勾选「只用内置版」可以临时切回内置安装器。该选项不撤销游戏内的改动，部分组件本身仍需要联网。
+- 只识别约定名称的 Windows x64 安装器或便携包。检查最近 20 条发布记录，忽略草稿和缺少校验信息的附件。下载失败时可继续使用原版本。若 ArkPatch 有未完成的任务，请用启动该任务的同一版本完成恢复。
 
 ## 可选组件
 
@@ -22,12 +29,12 @@
 | [MapLite 1.1.0](https://github.com/weq060601-coder/ark-maplite) | 从本地资源生成清晰底图。增删 DLC 后重新扫描。会备份并移走可识别的旧 ASAMapTexture。单机实测地图为仙境，其他地图支持情况见原项目。 |
 | [自动去云去雾](main.lua) | 仅单机，需事先配置兼容的 UE4SS。启用后进入地图执行 `r.fog 0` 和 `r.volumetricCloud 0`。脚本在 `ShooterGame\Saved\ARKSaveManager.map` 写本地地图状态，供存档管理器识别。可独立选装。 |
 | [DLSS 帧生成 1.0.0 Beta 1](https://github.com/weq060601-coder/ark-dlssg) | 仅离线单机，面向 RTX 20 / 30，需要兼容驱动和硬件加速 GPU 计划。由安装器另行下载、校验约 86 MiB 的 [dlssg_for_sm86 0.4.2](https://github.com/sdli1995/dlssg_for_sm86/releases/tag/0.4.2)。工具箱不附带其 DLL。 |
-| [PvE 抓取修复 1.0.0 Beta 1](https://github.com/weq060601-coder/ark-nondedicated-pve-fix) | 仅私人非专用房主，修改 `ArkAscended.exe` 后原签名将失效。只支持已识别的版本，房主还要启用 PvE 和飞行抓取。 |
-| [ArkPatch 实验版](https://github.com/weq060601-coder/ArkPatch/tree/4723071cb1b349d8687866753ad2400c943a7935) | 从公开源码编译。需默认用户或系统路径下的 Python 3.13 x64，Steam 已登录。直接改写游戏文件及安装记录，存在重新下载风险。先还原补丁，再单独执行更新。详见原项目的限制和中断恢复步骤。 |
+| [PvE 抓取修复 1.1.0](https://github.com/weq060601-coder/ark-nondedicated-pve-fix) | 仅私人非专用房主，修改 `ArkAscended.exe` 后原签名将失效。新版本会尝试自动匹配房间参数，房主还要启用 PvE 和飞行抓取。 |
+| [ArkPatch 方舟专版 2.1.11](https://github.com/weq060601-coder/ArkPatch) | 已内置 Python 3.13 运行环境，需登录 Steam。先还原补丁，再单独执行更新。Steam 目标与公开版不一致时会自动复查。恢复索引缺失时请连接原备份盘。组件更新只选择方舟专版 2.x。 |
 
 **模式切换**　打开多个管理界面只表示依次管理这些工具。请勿把离线单机组件用于联机或反作弊环境。进入私人联机前先移除单机专用组件。进入受保护模式前请还原主程序并移除不适用的第三方插件和加载器。工具箱不会自动切换模式。
 
-**磁盘占用**　解包位置只决定工具文件存放位置。ArkPatch 的缓存、恢复材料和日志默认在 `%LOCALAPPDATA%\ArkPatch`，通常位于系统盘。可在首次使用前设置环境变量 `ARKPATCH_BACKUPS` 将备份指向 Steam 库外的本地目录，缓存位置不随之改变。
+**磁盘占用**　工具箱的「更改解包位置」决定安装器的存放位置。ArkPatch 在没有未完成任务和自定义配置、游戏位于非系统固定磁盘时，默认将补丁缓存和恢复备份放到游戏盘的 `ArkPatchData` 目录。可在更新器的「磁盘空间」中点击「更改目录」。下载前会复查各盘可用空间，运行日志位于 `%LOCALAPPDATA%\ArkPatch\logs`。
 
 ## 如何停用或还原
 
@@ -38,9 +45,11 @@
 
 ## 从源码构建
 
-在 Windows PowerShell 中运行 `.\Build.ps1`。脚本按固定版本下载五个公开项目的文件，校验 SHA-256，编译 ArkPatch 和工具箱，并运行隔离测试。可预先将对应文件放入 `inputs` 后运行 `.\Build.ps1 -Offline`。输出为 `dist\ARK-Toolkit.exe`，测试文件在 `work`。
+PvE 抓取修复 1.1.0 随工具箱提供。从本版工具箱勾选「只用内置版」和「PvE 抓取修复」，开始选装，打开组件管理界面后直接退出。将解包目录下的 `ARK-Tools-1.1.1\PvE\ARK-PvE-Fix.exe` 复制到源码目录的 `inputs\v1.1.0\ARK-PvE-Fix.exe`。
+
+在 Windows PowerShell 中运行 `.\Build.ps1`。脚本按固定版本下载其余组件，校验 SHA-256，编译工具箱，并运行隔离测试。离线构建时，将其余安装器和完整便携 ZIP 预先放入 `inputs`，再运行 `.\Build.ps1 -Offline`。输出为 `dist\ARK-Toolkit.exe`，测试文件在 `work`。
 
 测试覆盖 64 种选择清单、组件提取及重复校验、冲突保护和模拟目录中的天气插件开关。未测试所有组合的游戏内兼容性。仅包含上述六项，不包含中文字体、汉化包、旧版地图脚本或游戏存档。
 
-组件分别保留原项目的许可和声明。MapLite 目录含完整 Source.zip，包含 GPL 解码器对应的源码、许可和构建说明。ArkPatch 目录保留源码与说明。独立社区工具，与游戏开发商、Valve 和 NVIDIA 无隶属关系。
+组件分别保留原项目的许可和声明。MapLite 目录含完整 Source.zip，包含 GPL 解码器对应的源码、许可和构建说明。ArkPatch 目录包含便携运行环境与说明。独立社区工具，与游戏开发商、Valve 和 NVIDIA 无隶属关系。
 

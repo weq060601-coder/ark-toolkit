@@ -8,8 +8,8 @@ using System.Security.Cryptography;
 using System.Collections.Generic;
 
 [assembly: AssemblyTitle("方舟全能工具箱")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0-beta.1")]
+[assembly: AssemblyVersion(Kit.Version+".0")]
+[assembly: AssemblyInformationalVersion(Kit.Version)]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 internal static class Setup {
@@ -21,7 +21,8 @@ internal sealed class Kit : IDisposable {
     internal const string Game=Bin+@"\ArkAscended.exe";
     internal const string Loader=Bin+@"\ue4ss\UE4SS.dll";
     internal const string Weather=Bin+@"\ue4ss\Mods\ASAClearWeather";
-    internal const string DirName="ARK-Tools-1.0.0-beta.1";
+    internal const string Version="1.1.1";
+    internal const string DirName="ARK-Tools-"+Version;
     internal static readonly string[] Keys={"Save","Map","Weather","DLSS","PvE","ArkPatch"};
     static readonly string[] Entries={"ARKSaveManager-Setup-v1.2.0.exe","MapLite.exe","main.lua","ARK-DLSSG-Setup.exe","ARK-PvE-Fix.exe","ArkPatch.exe"};
     internal static bool Running(){
@@ -29,12 +30,8 @@ internal sealed class Kit : IDisposable {
         foreach(var p in Process.GetProcessesByName("ArkAscended")){found=true;p.Dispose();}
         return found;
     }
-    internal static bool Python(){
-        return File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python313\python.exe"))
-            ||File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),@"Python313\python.exe"));
-    }
     internal static string[] Detect(string root){
-        var result=new[]{"自动识别","自动识别","需 UE4SS","单机限定","仅私人房主",Python()?"Python 就绪":"需 Python 3.13"};
+        var result=new[]{"自动识别","自动识别","需 UE4SS","单机限定","仅私人房主","含 Python 运行环境"};
         if(String.IsNullOrEmpty(root))return result;
         Func<string,bool> file=p=>File.Exists(Path.Combine(root,p));
         if(file(@"Save Backups\ark_save_gui.pyw")||file(@"Save Backups\ARKSaveManagerApp\v1.2.0\ARKSaveManager.exe"))result[0]="发现程序";
@@ -59,7 +56,7 @@ internal sealed class Kit : IDisposable {
         zip=new ZipArchive(raw,ZipArchiveMode.Read);
     }
     public void Dispose(){zip.Dispose();}
-    static void Guard(string path){
+    internal static void Guard(string path){
         var dir=new DirectoryInfo(Path.GetFullPath(path));
         while(dir!=null){
             if((dir.Exists||File.Exists(dir.FullName))&&(File.GetAttributes(dir.FullName)&FileAttributes.ReparsePoint)!=0)
@@ -83,18 +80,32 @@ internal sealed class Kit : IDisposable {
     internal string Extract(int i,string parent){
         if(i==2)throw new InvalidOperationException("天气插件需单独确认。");
         string path=Path.Combine(Path.GetFullPath(parent),DirName,Keys[i]);
-        Guard(path);
-        string prefix=Keys[i]+"/";
+        return Unpack(i,zip,path,Keys[i]+"/");
+    }
+    internal static void ValidateZip(int i,ZipArchive archive){ExtractZip(i,archive,null);}
+    internal static string ExtractZip(int i,ZipArchive archive,string path){
+        if(i!=1&&i!=5)throw new InvalidDataException();
+        return Unpack(i,archive,path,i==5?"ArkPatch/":"");
+    }
+    static string Unpack(int i,ZipArchive archive,string path,string prefix){
+        bool validate=path==null;
+        if(validate)path=Path.GetFullPath("validation");else Guard(path);
+        long total=0;
         var jobs=new Dictionary<string,ZipArchiveEntry>(StringComparer.OrdinalIgnoreCase);
-        foreach(var e in zip.Entries){
+        foreach(var e in archive.Entries){
             string key=e.FullName.Replace('\\','/');
             if(!key.StartsWith(prefix,StringComparison.Ordinal)||key.EndsWith("/"))continue;
             string name=key.Substring(prefix.Length);
-            if(name.Split('/').Any(n=>n==""||n=="."||n==".."||n.IndexOfAny(Path.GetInvalidFileNameChars())>=0))throw new InvalidDataException();
+            if(name.Split('/').Any(n=>n==""||n.TrimEnd(' ','.')!=n||n.IndexOfAny(Path.GetInvalidFileNameChars())>=0||
+                System.Text.RegularExpressions.Regex.IsMatch(n,@"(?i)^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\.|$)")))throw new InvalidDataException("无效的压缩包路径");
+            if(e.Length<0||e.Length>536870912-total||jobs.Count>=5000)throw new InvalidDataException("组件过大");
+            total+=e.Length;
             jobs.Add(Path.GetFullPath(Path.Combine(path,name)),e);
         }
         string entry=Path.Combine(path,Entries[i]);
         if(!jobs.ContainsKey(entry))throw new InvalidDataException("找不到内置组件。");
+        if(i==5&&(!jobs.ContainsKey(Path.Combine(path,@"runtime\python.exe"))||!jobs.ContainsKey(Path.Combine(path,@"v2\bridge.py"))))throw new InvalidDataException("缺少更新器运行环境");
+        if(validate)return entry;
         if(Directory.Exists(path)){
             var dirs=new Stack<string>();dirs.Push(path);
             while(dirs.Count!=0){
